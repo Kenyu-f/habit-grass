@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Grass — 習慣トラッカー</title>
+<style>
+  body { margin: 0; background: #ffffff; }
+</style>
+</head>
+<body>
+
+<div id="habit-grass-root" style="font-family: -apple-system, 'Segoe UI', 'Hiragino Sans', sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; background: #ffffff; color: #1f2328;">
+
+<div style="padding: 4px 4px 18px; border-bottom: 1px solid #d0d7de; margin-bottom: 20px;">
+  <h1 style="font-size: 20px; font-weight: 600; margin: 0 0 4px;">習慣トラッカー</h1>
+  <p style="font-size: 13px; color: #59636e; margin: 0;">毎日の記録を積み上げる。データはこのブラウザに自動保存されます。</p>
+</div>
+
+<div id="hg-status" style="font-size: 12px; color: #59636e; padding: 2px 4px 14px;">読み込み中...</div>
+
+<div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 16px 18px; margin-bottom: 16px;">
+  <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">今日の記録</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+    <select id="hg-habit-select" style="flex: 1; min-width: 140px; height: 34px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; padding: 0 8px; font-size: 13px; color:#1f2328;"></select>
+    <div id="hg-date-display" style="font-size: 13px; color: #1f2328; background:#fff; border:1px solid #d0d7de; border-radius:6px; height:34px; display:flex; align-items:center; padding:0 10px;"></div>
+    <button id="hg-date-back" title="前の日" style="height:34px; width:34px; border-radius:6px; border:1px solid #d0d7de; background:#fff; cursor:pointer; font-size:14px;">‹</button>
+    <button id="hg-date-fwd" title="次の日" style="height:34px; width:34px; border-radius:6px; border:1px solid #d0d7de; background:#fff; cursor:pointer; font-size:14px;">›</button>
+    <input id="hg-minutes-input" type="number" min="0" step="1" placeholder="分" style="width: 80px; height: 34px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; padding: 0 8px; font-size: 13px;"/>
+    <button id="hg-add-entry-btn" style="height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid #1f2328; background: #1f2328; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;">記録する</button>
+  </div>
+  <div id="hg-entry-error" style="font-size: 12px; color: #cf222e; margin-top: 6px; display: none;"></div>
+</div>
+
+<div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 16px 18px; margin-bottom: 20px;">
+  <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">新しい項目を作る</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+    <input id="hg-new-habit-name" type="text" placeholder="例: 筋トレ、数学、ペルシャ語" style="flex: 1; min-width: 160px; height: 34px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; padding: 0 8px; font-size: 13px;"/>
+    <div id="hg-color-swatches" style="display: flex; gap: 6px; align-items:center;"></div>
+    <input id="hg-color-picker" type="color" value="#2da44e" title="色を自由に選ぶ" style="width:34px; height:34px; padding:0; border:1px solid #d0d7de; border-radius:6px; cursor:pointer; background:#fff;"/>
+    <button id="hg-add-habit-btn" style="height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid #1f2328; background: #fff; color: #1f2328; font-size: 13px; font-weight: 600; cursor: pointer;">追加</button>
+  </div>
+  <div id="hg-habit-error" style="font-size: 12px; color: #cf222e; margin-top: 6px; display: none;"></div>
+</div>
+
+<div id="hg-habits-container"></div>
+
+<div style="display: flex; gap: 10px; margin-top: 8px;">
+  <button id="hg-export-btn" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1f2328; background: #fff; color: #1f2328; font-size: 13px; font-weight: 600; cursor: pointer;">YAMLでエクスポート</button>
+</div>
+
+<p style="font-size: 11px; color: #9c9a8c; margin-top: 24px;">
+  データはこの端末のブラウザ内（localStorage）にのみ保存されます。別の端末やブラウザとは共有されません。
+</p>
+
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'habit-grass-data';
+  var PRESET_COLORS = ['#2da44e', '#1f2328', '#0969da', '#cf222e', '#9a6700', '#59636e'];
+
+  var state = { habits: [], entries: {} };
+  var selectedColor = PRESET_COLORS[0];
+  var selectedDate = new Date();
+  selectedDate.setHours(0,0,0,0);
+
+  function hexToRgb(hex){
+    var m = hex.replace('#','');
+    if(m.length === 3){ m = m.split('').map(function(c){return c+c;}).join(''); }
+    return [parseInt(m.substr(0,2),16), parseInt(m.substr(2,2),16), parseInt(m.substr(4,2),16)];
+  }
+  function levelColor(baseHex, level){
+    if(level <= 0) return '#ebedf0';
+    var rgb = hexToRgb(baseHex);
+    var t = [0.78, 0.52, 0.26, 0.0][level-1];
+    var r = Math.round(rgb[0] + (255-rgb[0]) * t);
+    var g = Math.round(rgb[1] + (255-rgb[1]) * t);
+    var b = Math.round(rgb[2] + (255-rgb[2]) * t);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+  function fmtDate(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function todayDate(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function isToday(d){ return fmtDate(d) === fmtDate(todayDate()); }
+  function fmtDisplay(d){
+    var wd = ['日','月','火','水','木','金','土'][d.getDay()];
+    var label = (d.getMonth()+1) + '/' + d.getDate() + '(' + wd + ')';
+    return isToday(d) ? '今日 ' + label : label;
+  }
+
+  function uid(){ return 'h' + Math.random().toString(36).slice(2,9); }
+
+  function renderDateDisplay(){
+    document.getElementById('hg-date-display').textContent = fmtDisplay(selectedDate);
+    document.getElementById('hg-date-fwd').disabled = isToday(selectedDate);
+    document.getElementById('hg-date-fwd').style.opacity = isToday(selectedDate) ? '0.4' : '1';
+  }
+
+  document.getElementById('hg-date-back').onclick = function(){
+    selectedDate.setDate(selectedDate.getDate() - 1);
+    renderDateDisplay();
+  };
+  document.getElementById('hg-date-fwd').onclick = function(){
+    if(isToday(selectedDate)) return;
+    selectedDate.setDate(selectedDate.getDate() + 1);
+    renderDateDisplay();
+  };
+
+  function load(){
+    var statusEl = document.getElementById('hg-status');
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        state.habits = parsed.habits || [];
+        state.entries = parsed.entries || {};
+      }
+      statusEl.textContent = '保存済みのデータを読み込みました（' + state.habits.length + '項目）';
+    } catch(e){
+      statusEl.textContent = '新しいノートを開始します。まだ保存データはありません。';
+    }
+    if(state.habits.length === 0){
+      state.habits = [
+        {id: uid(), name: '筋トレ', color: '#2da44e'},
+        {id: uid(), name: '数学', color: '#0969da'},
+        {id: uid(), name: 'ペルシャ語', color: '#9a6700'}
+      ];
+      save();
+    }
+    renderHabitSelect();
+    renderColorSwatches();
+    renderHabits();
+    renderDateDisplay();
+  }
+
+  function save(){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e){
+      document.getElementById('hg-status').textContent = '保存に失敗しました。もう一度お試しください。';
+    }
+  }
+
+  function renderColorSwatches(){
+    var wrap = document.getElementById('hg-color-swatches');
+    wrap.innerHTML = '';
+    PRESET_COLORS.forEach(function(c){
+      var sw = document.createElement('div');
+      sw.style.cssText = 'width:20px;height:20px;border-radius:5px;cursor:pointer;background:' + c + ';border:2px solid ' + (c === selectedColor ? '#1f2328' : 'transparent') + ';';
+      sw.onclick = function(){
+        selectedColor = c;
+        document.getElementById('hg-color-picker').value = c;
+        renderColorSwatches();
+      };
+      wrap.appendChild(sw);
+    });
+  }
+
+  document.getElementById('hg-color-picker').oninput = function(e){
+    selectedColor = e.target.value;
+    renderColorSwatches();
+  };
+
+  function renderHabitSelect(){
+    var sel = document.getElementById('hg-habit-select');
+    var prev = sel.value;
+    sel.innerHTML = '';
+    state.habits.forEach(function(h){
+      var opt = document.createElement('option');
+      opt.value = h.id;
+      opt.textContent = h.name;
+      sel.appendChild(opt);
+    });
+    if(prev) sel.value = prev;
+  }
+
+  function computeStats(habitId){
+    var entriesForHabit = state.entries[habitId] || {};
+    var values = Object.keys(entriesForHabit).map(function(k){ return entriesForHabit[k]; }).filter(function(v){ return v > 0; });
+    var max = values.length ? Math.max.apply(null, values) : 0;
+    return { entriesForHabit: entriesForHabit, max: max };
+  }
+
+  function levelForValue(v, max){
+    if(!v || v <= 0) return 0;
+    if(max <= 0) return 0;
+    var ratio = v / max;
+    if(ratio >= 0.85) return 4;
+    if(ratio >= 0.55) return 3;
+    if(ratio >= 0.25) return 2;
+    return 1;
+  }
+
+  function currentStreak(entriesForHabit){
+    var streak = 0;
+    var d = todayDate();
+    while(true){
+      var v = entriesForHabit[fmtDate(d)];
+      if(v && v > 0){
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function renderHabits(){
+    var container = document.getElementById('hg-habits-container');
+    container.innerHTML = '';
+    state.habits.forEach(function(habit){
+      container.appendChild(buildHabitCard(habit));
+    });
+  }
+
+  function buildHabitCard(habit){
+    var card = document.createElement('div');
+    card.style.cssText = 'background:#ffffff;border:1px solid #d0d7de;border-radius:6px;padding:16px 18px;margin-bottom:16px;';
+
+    var header = document.createElement('div');
+    header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;';
+    var titleWrap = document.createElement('div');
+    titleWrap.style.cssText = 'display:flex;align-items:center;gap:8px;';
+    var dot = document.createElement('span');
+    dot.style.cssText = 'width:10px;height:10px;border-radius:3px;background:' + habit.color + ';display:inline-block;';
+    var title = document.createElement('span');
+    title.style.cssText = 'font-size:14px;font-weight:600;color:#1f2328;';
+    title.textContent = habit.name;
+    titleWrap.appendChild(dot);
+    titleWrap.appendChild(title);
+
+    var s = computeStats(habit.id);
+    var totalMin = Object.keys(s.entriesForHabit).reduce(function(sum,k){ return sum + s.entriesForHabit[k]; }, 0);
+    var daysLogged = Object.keys(s.entriesForHabit).filter(function(k){ return s.entriesForHabit[k] > 0; }).length;
+    var streak = currentStreak(s.entriesForHabit);
+    var stat = document.createElement('span');
+    stat.style.cssText = 'font-size:11px;color:#59636e;';
+    stat.textContent = '合計 ' + totalMin + '分 ・ ' + daysLogged + '日 ・ 連続 ' + streak + '日';
+
+    header.appendChild(titleWrap);
+    header.appendChild(stat);
+    card.appendChild(header);
+
+    card.appendChild(buildHeatmap(habit));
+    return card;
+  }
+
+  function buildHeatmap(habit){
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'overflow-x:auto;';
+
+    var s = computeStats(habit.id);
+    var entriesForHabit = s.entriesForHabit;
+    var max = s.max;
+
+    var today = todayDate();
+    var days = 371;
+    var start = new Date(today);
+    start.setDate(start.getDate() - (days - 1));
+    var startDow = start.getDay();
+    start.setDate(start.getDate() - startDow);
+
+    var totalCells = Math.ceil((days + startDow) / 7) * 7;
+    var weeks = totalCells / 7;
+
+    var grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);gap:3px;width:max-content;';
+
+    var cur = new Date(start);
+    for(var w=0; w<weeks; w++){
+      for(var d=0; d<7; d++){
+        var cell = document.createElement('div');
+        var dstr = fmtDate(cur);
+        var isFuture = cur > today;
+        var v = entriesForHabit[dstr] || 0;
+        var level = levelForValue(v, max);
+        cell.style.cssText = 'width:12px;height:12px;border-radius:2px;background:' + (isFuture ? 'transparent' : levelColor(habit.color, level)) + ';cursor:' + (isFuture ? 'default' : 'pointer') + ';';
+        if(!isFuture){
+          cell.title = dstr + (v ? ' — ' + v + '分' : ' — 記録なし');
+          cell.onclick = (function(dateClosure, habitClosure){
+            return function(){
+              document.getElementById('hg-habit-select').value = habitClosure.id;
+              selectedDate = new Date(dateClosure);
+              renderDateDisplay();
+              document.getElementById('hg-minutes-input').focus();
+            };
+          })(new Date(cur), habit);
+        }
+        grid.appendChild(cell);
+        cur.setDate(cur.getDate() + 1);
+      }
+    }
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  document.getElementById('hg-add-entry-btn').onclick = function(){
+    var habitId = document.getElementById('hg-habit-select').value;
+    var date = fmtDate(selectedDate);
+    var minutes = parseInt(document.getElementById('hg-minutes-input').value, 10);
+    var errEl = document.getElementById('hg-entry-error');
+    if(!habitId || isNaN(minutes) || minutes < 0){
+      errEl.textContent = '項目を選び、分数を入力してください。';
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    if(!state.entries[habitId]) state.entries[habitId] = {};
+    state.entries[habitId][date] = minutes;
+    save();
+    document.getElementById('hg-minutes-input').value = '';
+    selectedDate = todayDate();
+    renderDateDisplay();
+    renderHabits();
+    document.getElementById('hg-status').textContent = '保存しました。';
+  };
+
+  document.getElementById('hg-add-habit-btn').onclick = function(){
+    var nameInput = document.getElementById('hg-new-habit-name');
+    var name = nameInput.value.trim();
+    var errEl = document.getElementById('hg-habit-error');
+    if(!name){
+      errEl.textContent = '項目名を入力してください。';
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    state.habits.push({id: uid(), name: name, color: selectedColor});
+    save();
+    nameInput.value = '';
+    renderHabitSelect();
+    renderHabits();
+  };
+
+  function toYamlValue(v){
+    if(typeof v === 'string'){
+      return '"' + v.replace(/"/g, '\\"') + '"';
+    }
+    return v;
+  }
+
+  function buildYaml(){
+    var lines = ['habits:'];
+    state.habits.forEach(function(h){
+      lines.push('  - id: ' + h.id);
+      lines.push('    name: ' + toYamlValue(h.name));
+      lines.push('    color: ' + toYamlValue(h.color));
+    });
+    lines.push('entries:');
+    state.habits.forEach(function(h){
+      lines.push('  ' + toYamlValue(h.name) + ':');
+      var e = state.entries[h.id] || {};
+      var dates = Object.keys(e).sort();
+      if(dates.length === 0){
+        lines.push('    {}');
+      } else {
+        dates.forEach(function(d){
+          lines.push('    ' + d + ': ' + e[d]);
+        });
+      }
+    });
+    return lines.join('\n') + '\n';
+  }
+
+  document.getElementById('hg-export-btn').onclick = function(){
+    var yaml = buildYaml();
+    var blob = new Blob([yaml], {type: 'text/yaml'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'habit-grass-' + fmtDate(todayDate()) + '.yaml';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  load();
+})();
+</script>
+</body>
+</html>
