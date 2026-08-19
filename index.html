@@ -3,62 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Habit Grass — 習慣トラッカー</title>
-<style>
-  body { margin: 0; background: #ffffff; }
-</style>
 </head>
-<body>
+<body style="margin:0;">
+<div id="habit-grass-root" style="font-family: -apple-system, 'Segoe UI', 'Hiragino Sans', sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; background: #0d1117; color: #e6edf3;">
 
-<div id="habit-grass-root" style="font-family: -apple-system, 'Segoe UI', 'Hiragino Sans', sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; background: #ffffff; color: #1f2328;">
-
-<div style="padding: 4px 4px 18px; border-bottom: 1px solid #d0d7de; margin-bottom: 20px;">
-  <h1 style="font-size: 20px; font-weight: 600; margin: 0 0 4px;">習慣トラッカー</h1>
-  <p style="font-size: 13px; color: #59636e; margin: 0;">毎日の記録を積み上げる。データはこのブラウザに自動保存されます。</p>
+<div style="padding: 4px 4px 18px; border-bottom: 1px solid #30363d; margin-bottom: 20px;">
+  <h1 style="font-size: 20px; font-weight: 600; margin: 0 0 4px; color: #e6edf3;">習慣トラッカー</h1>
+  <p style="font-size: 13px; color: #8b949e; margin: 0;">毎日の記録を積み上げる。データはこのブラウザに自動保存されます。</p>
 </div>
 
-<div id="hg-status" style="font-size: 12px; color: #59636e; padding: 2px 4px 14px;">読み込み中...</div>
+<div id="hg-status" style="font-size: 12px; color: #8b949e; padding: 2px 4px 14px;">読み込み中...</div>
 
-<div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 16px 18px; margin-bottom: 16px;">
-  <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">今日の記録</div>
+<div style="background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 16px 18px; margin-bottom: 16px;">
+  <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px; color: #e6edf3;">今日の記録</div>
   <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-    <select id="hg-habit-select" style="flex: 1; min-width: 140px; height: 34px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; padding: 0 8px; font-size: 13px; color:#1f2328;"></select>
-    <div id="hg-date-display" style="font-size: 13px; color: #1f2328; background:#fff; border:1px solid #d0d7de; border-radius:6px; height:34px; display:flex; align-items:center; padding:0 10px;"></div>
-    <button id="hg-date-back" title="前の日" style="height:34px; width:34px; border-radius:6px; border:1px solid #d0d7de; background:#fff; cursor:pointer; font-size:14px;">‹</button>
-    <button id="hg-date-fwd" title="次の日" style="height:34px; width:34px; border-radius:6px; border:1px solid #d0d7de; background:#fff; cursor:pointer; font-size:14px;">›</button>
-    <input id="hg-minutes-input" type="number" min="0" step="1" placeholder="分" style="width: 80px; height: 34px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; padding: 0 8px; font-size: 13px;"/>
-    <button id="hg-add-entry-btn" style="height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid #1f2328; background: #1f2328; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;">記録する</button>
+    <select id="hg-habit-select" style="flex: 1; min-width: 140px; height: 34px; border: 1px solid #30363d; border-radius: 6px; background: #0d1117; padding: 0 8px; font-size: 13px; color:#e6edf3;"></select>
+    <div id="hg-date-display" style="font-size: 13px; color: #e6edf3; background:#0d1117; border:1px solid #30363d; border-radius:6px; height:34px; display:flex; align-items:center; padding:0 10px;"></div>
+    <button id="hg-date-back" title="前の日" style="height:34px; width:34px; border-radius:6px; border:1px solid #30363d; background:#0d1117; color:#e6edf3; cursor:pointer; font-size:14px;">‹</button>
+    <button id="hg-date-fwd" title="次の日" style="height:34px; width:34px; border-radius:6px; border:1px solid #30363d; background:#0d1117; color:#e6edf3; cursor:pointer; font-size:14px;">›</button>
+    <input id="hg-minutes-input" type="number" min="0" step="1" placeholder="分" style="width: 80px; height: 34px; border: 1px solid #30363d; border-radius: 6px; background: #0d1117; color:#e6edf3; padding: 0 8px; font-size: 13px;"/>
+    <button id="hg-add-entry-btn" style="height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid #e6edf3; background: #e6edf3; color: #0d1117; font-size: 13px; font-weight: 600; cursor: pointer;">記録する</button>
   </div>
-  <div id="hg-entry-error" style="font-size: 12px; color: #cf222e; margin-top: 6px; display: none;"></div>
+  <div id="hg-entry-error" style="font-size: 12px; color: #f85149; margin-top: 6px; display: none;"></div>
 </div>
 
-<div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 16px 18px; margin-bottom: 20px;">
-  <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">新しい項目を作る</div>
+<div style="background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 16px 18px; margin-bottom: 20px;">
+  <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px; color: #e6edf3;">新しい項目を作る</div>
   <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-    <input id="hg-new-habit-name" type="text" placeholder="例: 筋トレ、数学、ペルシャ語" style="flex: 1; min-width: 160px; height: 34px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; padding: 0 8px; font-size: 13px;"/>
+    <input id="hg-new-habit-name" type="text" placeholder="例: 筋トレ、数学、ペルシャ語" style="flex: 1; min-width: 160px; height: 34px; border: 1px solid #30363d; border-radius: 6px; background: #0d1117; color:#e6edf3; padding: 0 8px; font-size: 13px;"/>
     <div id="hg-color-swatches" style="display: flex; gap: 6px; align-items:center;"></div>
-    <input id="hg-color-picker" type="color" value="#2da44e" title="色を自由に選ぶ" style="width:34px; height:34px; padding:0; border:1px solid #d0d7de; border-radius:6px; cursor:pointer; background:#fff;"/>
-    <button id="hg-add-habit-btn" style="height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid #1f2328; background: #fff; color: #1f2328; font-size: 13px; font-weight: 600; cursor: pointer;">追加</button>
+    <input id="hg-color-picker" type="color" value="#f778ba" title="色を自由に選ぶ" style="width:34px; height:34px; padding:0; border:1px solid #30363d; border-radius:6px; cursor:pointer; background:#0d1117;"/>
+    <button id="hg-add-habit-btn" style="height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; color: #e6edf3; font-size: 13px; font-weight: 600; cursor: pointer;">追加</button>
   </div>
-  <div id="hg-habit-error" style="font-size: 12px; color: #cf222e; margin-top: 6px; display: none;"></div>
+  <div id="hg-habit-error" style="font-size: 12px; color: #f85149; margin-top: 6px; display: none;"></div>
 </div>
 
 <div id="hg-habits-container"></div>
 
 <div style="display: flex; gap: 10px; margin-top: 8px;">
-  <button id="hg-export-btn" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1f2328; background: #fff; color: #1f2328; font-size: 13px; font-weight: 600; cursor: pointer;">YAMLでエクスポート</button>
+  <button id="hg-export-btn" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; color: #e6edf3; font-size: 13px; font-weight: 600; cursor: pointer;">YAMLでエクスポート</button>
 </div>
-
-<p style="font-size: 11px; color: #9c9a8c; margin-top: 24px;">
-  データはこの端末のブラウザ内（localStorage）にのみ保存されます。別の端末やブラウザとは共有されません。
-</p>
 
 </div>
 
 <script>
 (function(){
-  var STORAGE_KEY = 'habit-grass-data';
-  var PRESET_COLORS = ['#2da44e', '#1f2328', '#0969da', '#cf222e', '#9a6700', '#59636e'];
+  // overreacted.io的なピンクを標準に、ダーク背景で映えるビビッドカラーを揃えたプリセット
+  var PRESET_COLORS = ['#f778ba', '#3fb950', '#58a6ff', '#bc8cff', '#f0883e', '#56d4dd'];
+  var EMPTY_CELL = '#161b22';
+  var DARK_MIX = [22, 27, 34]; // #161b22 を暗色の基準にして、そこからアクセント色へ濃淡をつける
 
   var state = { habits: [], entries: {} };
   var selectedColor = PRESET_COLORS[0];
@@ -71,12 +64,12 @@
     return [parseInt(m.substr(0,2),16), parseInt(m.substr(2,2),16), parseInt(m.substr(4,2),16)];
   }
   function levelColor(baseHex, level){
-    if(level <= 0) return '#ebedf0';
+    if(level <= 0) return EMPTY_CELL;
     var rgb = hexToRgb(baseHex);
-    var t = [0.78, 0.52, 0.26, 0.0][level-1];
-    var r = Math.round(rgb[0] + (255-rgb[0]) * t);
-    var g = Math.round(rgb[1] + (255-rgb[1]) * t);
-    var b = Math.round(rgb[2] + (255-rgb[2]) * t);
+    var t = [0.30, 0.55, 0.78, 1.0][level-1];
+    var r = Math.round(DARK_MIX[0] + (rgb[0]-DARK_MIX[0]) * t);
+    var g = Math.round(DARK_MIX[1] + (rgb[1]-DARK_MIX[1]) * t);
+    var b = Math.round(DARK_MIX[2] + (rgb[2]-DARK_MIX[2]) * t);
     return 'rgb(' + r + ',' + g + ',' + b + ')';
   }
 
@@ -108,12 +101,12 @@
     renderDateDisplay();
   };
 
-  function load(){
+  async function load(){
     var statusEl = document.getElementById('hg-status');
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        var parsed = JSON.parse(raw);
+      var res = await window.storage.get('habit-grass-data');
+      if(res && res.value){
+        var parsed = JSON.parse(res.value);
         state.habits = parsed.habits || [];
         state.entries = parsed.entries || {};
       }
@@ -123,11 +116,11 @@
     }
     if(state.habits.length === 0){
       state.habits = [
-        {id: uid(), name: '筋トレ', color: '#2da44e'},
-        {id: uid(), name: '数学', color: '#0969da'},
-        {id: uid(), name: 'ペルシャ語', color: '#9a6700'}
+        {id: uid(), name: '筋トレ', color: '#f778ba'},
+        {id: uid(), name: '数学', color: '#58a6ff'},
+        {id: uid(), name: 'ペルシャ語', color: '#bc8cff'}
       ];
-      save();
+      await save();
     }
     renderHabitSelect();
     renderColorSwatches();
@@ -135,9 +128,9 @@
     renderDateDisplay();
   }
 
-  function save(){
+  async function save(){
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      await window.storage.set('habit-grass-data', JSON.stringify(state));
     } catch(e){
       document.getElementById('hg-status').textContent = '保存に失敗しました。もう一度お試しください。';
     }
@@ -148,7 +141,7 @@
     wrap.innerHTML = '';
     PRESET_COLORS.forEach(function(c){
       var sw = document.createElement('div');
-      sw.style.cssText = 'width:20px;height:20px;border-radius:5px;cursor:pointer;background:' + c + ';border:2px solid ' + (c === selectedColor ? '#1f2328' : 'transparent') + ';';
+      sw.style.cssText = 'width:20px;height:20px;border-radius:5px;cursor:pointer;background:' + c + ';border:2px solid ' + (c === selectedColor ? '#e6edf3' : 'transparent') + ';box-shadow:0 0 0 1px #0d1117 inset;';
       sw.onclick = function(){
         selectedColor = c;
         document.getElementById('hg-color-picker').value = c;
@@ -218,7 +211,7 @@
 
   function buildHabitCard(habit){
     var card = document.createElement('div');
-    card.style.cssText = 'background:#ffffff;border:1px solid #d0d7de;border-radius:6px;padding:16px 18px;margin-bottom:16px;';
+    card.style.cssText = 'background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px 18px;margin-bottom:16px;';
 
     var header = document.createElement('div');
     header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;';
@@ -227,7 +220,7 @@
     var dot = document.createElement('span');
     dot.style.cssText = 'width:10px;height:10px;border-radius:3px;background:' + habit.color + ';display:inline-block;';
     var title = document.createElement('span');
-    title.style.cssText = 'font-size:14px;font-weight:600;color:#1f2328;';
+    title.style.cssText = 'font-size:14px;font-weight:600;color:#e6edf3;';
     title.textContent = habit.name;
     titleWrap.appendChild(dot);
     titleWrap.appendChild(title);
@@ -237,7 +230,7 @@
     var daysLogged = Object.keys(s.entriesForHabit).filter(function(k){ return s.entriesForHabit[k] > 0; }).length;
     var streak = currentStreak(s.entriesForHabit);
     var stat = document.createElement('span');
-    stat.style.cssText = 'font-size:11px;color:#59636e;';
+    stat.style.cssText = 'font-size:11px;color:#8b949e;';
     stat.textContent = '合計 ' + totalMin + '分 ・ ' + daysLogged + '日 ・ 連続 ' + streak + '日';
 
     header.appendChild(titleWrap);
@@ -248,6 +241,9 @@
     return card;
   }
 
+  var MONTH_NAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  var CELL = 12, GAP = 3, STEP = CELL + GAP;
+
   function buildHeatmap(habit){
     var wrap = document.createElement('div');
     wrap.style.cssText = 'overflow-x:auto;';
@@ -257,47 +253,76 @@
     var max = s.max;
 
     var today = todayDate();
-    var days = 371;
-    var start = new Date(today);
-    start.setDate(start.getDate() - (days - 1));
-    var startDow = start.getDay();
-    start.setDate(start.getDate() - startDow);
+    var year = today.getFullYear();
+    var yearStart = new Date(year, 0, 1);
+    var yearEnd = new Date(year, 11, 31);
 
-    var totalCells = Math.ceil((days + startDow) / 7) * 7;
-    var weeks = totalCells / 7;
+    var gridStart = new Date(yearStart);
+    gridStart.setDate(gridStart.getDate() - gridStart.getDay());
+    var gridEnd = new Date(yearEnd);
+    gridEnd.setDate(gridEnd.getDate() + (6 - gridEnd.getDay()));
 
-    var grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);gap:3px;width:max-content;';
+    var totalDays = Math.round((gridEnd - gridStart) / 86400000) + 1;
+    var weeks = totalDays / 7;
 
-    var cur = new Date(start);
+    var inner = document.createElement('div');
+    inner.style.cssText = 'width:max-content;';
+
+    var monthRow = document.createElement('div');
+    monthRow.style.cssText = 'position:relative; height:14px; margin-bottom:2px; font-size:10px; color:#8b949e;';
+    var prevMonth = -1;
     for(var w=0; w<weeks; w++){
-      for(var d=0; d<7; d++){
-        var cell = document.createElement('div');
-        var dstr = fmtDate(cur);
-        var isFuture = cur > today;
-        var v = entriesForHabit[dstr] || 0;
-        var level = levelForValue(v, max);
-        cell.style.cssText = 'width:12px;height:12px;border-radius:2px;background:' + (isFuture ? 'transparent' : levelColor(habit.color, level)) + ';cursor:' + (isFuture ? 'default' : 'pointer') + ';';
-        if(!isFuture){
-          cell.title = dstr + (v ? ' — ' + v + '分' : ' — 記録なし');
-          cell.onclick = (function(dateClosure, habitClosure){
-            return function(){
-              document.getElementById('hg-habit-select').value = habitClosure.id;
-              selectedDate = new Date(dateClosure);
-              renderDateDisplay();
-              document.getElementById('hg-minutes-input').focus();
-            };
-          })(new Date(cur), habit);
-        }
-        grid.appendChild(cell);
-        cur.setDate(cur.getDate() + 1);
+      var sundayOfWeek = new Date(gridStart);
+      sundayOfWeek.setDate(sundayOfWeek.getDate() + w*7);
+      var m = sundayOfWeek.getMonth();
+      if(m !== prevMonth && sundayOfWeek.getFullYear() === year){
+        var label = document.createElement('span');
+        label.textContent = MONTH_NAMES[m];
+        label.style.cssText = 'position:absolute; left:' + (w*STEP) + 'px; top:0;';
+        monthRow.appendChild(label);
+        prevMonth = m;
       }
     }
-    wrap.appendChild(grid);
+    inner.appendChild(monthRow);
+
+    var grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + weeks + ',' + CELL + 'px);grid-template-rows:repeat(7,' + CELL + 'px);gap:' + GAP + 'px;width:max-content;';
+
+    var oneDay = 86400000;
+    var d = new Date(yearStart);
+    while(d <= yearEnd){
+      var dstr = fmtDate(d);
+      var isFuture = d > today;
+      var v = entriesForHabit[dstr] || 0;
+      var level = levelForValue(v, max);
+      var isTodayCell = dstr === fmtDate(today);
+      var col = Math.floor((d - gridStart) / (7*oneDay));
+      var row = d.getDay();
+
+      var cell = document.createElement('div');
+      var bg = isFuture ? '#0d1117' : levelColor(habit.color, level);
+      var border = isTodayCell ? '1px solid #e6edf3' : (!isFuture ? '1px solid rgba(240,246,252,0.06)' : 'none');
+      cell.style.cssText = 'grid-column:' + (col+1) + ';grid-row:' + (row+1) + ';width:' + CELL + 'px;height:' + CELL + 'px;border-radius:2px;background:' + bg + ';border:' + border + ';box-sizing:border-box;cursor:' + (!isFuture ? 'pointer' : 'default') + ';';
+      if(!isFuture){
+        cell.title = dstr + (v ? ' — ' + v + '分' : ' — 記録なし');
+        cell.onclick = (function(dateClosure, habitClosure){
+          return function(){
+            document.getElementById('hg-habit-select').value = habitClosure.id;
+            selectedDate = new Date(dateClosure);
+            renderDateDisplay();
+            document.getElementById('hg-minutes-input').focus();
+          };
+        })(new Date(d), habit);
+      }
+      grid.appendChild(cell);
+      d = new Date(d.getTime() + oneDay);
+    }
+    inner.appendChild(grid);
+    wrap.appendChild(inner);
     return wrap;
   }
 
-  document.getElementById('hg-add-entry-btn').onclick = function(){
+  document.getElementById('hg-add-entry-btn').onclick = async function(){
     var habitId = document.getElementById('hg-habit-select').value;
     var date = fmtDate(selectedDate);
     var minutes = parseInt(document.getElementById('hg-minutes-input').value, 10);
@@ -310,7 +335,7 @@
     errEl.style.display = 'none';
     if(!state.entries[habitId]) state.entries[habitId] = {};
     state.entries[habitId][date] = minutes;
-    save();
+    await save();
     document.getElementById('hg-minutes-input').value = '';
     selectedDate = todayDate();
     renderDateDisplay();
@@ -318,7 +343,7 @@
     document.getElementById('hg-status').textContent = '保存しました。';
   };
 
-  document.getElementById('hg-add-habit-btn').onclick = function(){
+  document.getElementById('hg-add-habit-btn').onclick = async function(){
     var nameInput = document.getElementById('hg-new-habit-name');
     var name = nameInput.value.trim();
     var errEl = document.getElementById('hg-habit-error');
@@ -329,7 +354,7 @@
     }
     errEl.style.display = 'none';
     state.habits.push({id: uid(), name: name, color: selectedColor});
-    save();
+    await save();
     nameInput.value = '';
     renderHabitSelect();
     renderHabits();
